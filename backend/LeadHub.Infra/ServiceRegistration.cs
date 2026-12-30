@@ -29,6 +29,7 @@ public static class ServiceRegistration
         services.AddScoped<ISpamRule, MessageContainsUrlRule>();
         services.AddScoped<ISpamRule, SuspiciousKeywordRule>();
         services.AddScoped<ISpamRule, SuspiciousNamePatternRule>();
+        services.AddScoped<ISpamRule, BotCompanyRule>();
         services.AddScoped<ISpamRule, MessageTooLongRule>();
         services.AddScoped<ISpamAnalyzer, RuleBasedSpamAnalyzer>();
 
