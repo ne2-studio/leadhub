@@ -624,6 +624,7 @@ and `spamReasons`.
 | `message_contains_url`      |   +10 | Submitted text contains `http://`, `https://`, or `www.`. |
 | `suspicious_keyword`        |   +10 | Submitted text contains SEO/scam/gambling vocabulary.  |
 | `suspicious_name_pattern`   |    +5 | A name-like field looks machine-generated (run-on, no space). |
+| `bot_company`               |   +20 | A company field is exactly `google` in lower case — a form-bot signature. |
 | `message_too_long`          |    +5 | A message-like field exceeds 500 characters.           |
 | `classifier_spam`           |   +20 | Jev (optional): spam probability ≥ 0.85.               |
 | `classifier_suspected_spam` |   +10 | Jev (optional): spam probability ≥ 0.5.                |

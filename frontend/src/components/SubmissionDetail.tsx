@@ -26,6 +26,7 @@ const REASON_LABEL: Record<string, string> = {
   message_contains_url: 'Message contains a URL',
   suspicious_keyword: 'Message contains a suspicious keyword',
   suspicious_name_pattern: 'Name looks machine-generated',
+  bot_company: 'Company is "google" (known bot signature)',
   message_too_long: 'Message is excessively long',
   classifier_spam: 'Jev: likely spam',
   classifier_suspected_spam: 'Jev: possibly spam',
