@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@ne2-studio/ui/dialog';
+import { Button } from '@ne2-studio/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ne2-studio/ui/dialog';
 import { Table, TableBody, TableCell, TableRow } from '@ne2-studio/ui/table';
 import { Submission } from '../types';
 import { SubmissionStatusBadge } from './SubmissionStatusBadge';
@@ -7,6 +8,8 @@ import { SubmissionStatusBadge } from './SubmissionStatusBadge';
 interface SubmissionDetailProps {
   submission: Submission | null;
   isLoading: boolean;
+  error: string | null;
+  onRetry: () => void;
   onClose: () => void;
 }
 
@@ -32,7 +35,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export function SubmissionDetail({ submission, isLoading, onClose }: SubmissionDetailProps) {
+export function SubmissionDetail({ submission, isLoading, error, onRetry, onClose }: SubmissionDetailProps) {
   const formatDate = (val: string) =>
     new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeStyle: 'medium' }).format(new Date(val));
 
@@ -45,7 +48,17 @@ export function SubmissionDetail({ submission, isLoading, onClose }: SubmissionD
           <DialogTitle>Submission</DialogTitle>
         </DialogHeader>
 
-        {isLoading || !submission ? (
+        {error !== null ? (
+          <>
+            <div role="alert">
+              <p className="font-medium">This submission could not be loaded.</p>
+              <p className="wrap-anywhere text-muted-foreground">{error}</p>
+            </div>
+            <DialogFooter>
+              <Button onClick={onRetry}>Retry</Button>
+            </DialogFooter>
+          </>
+        ) : isLoading || !submission ? (
           <p role="status" className="text-muted-foreground">Loading…</p>
         ) : (
           <div className="flex min-w-0 flex-col gap-5">

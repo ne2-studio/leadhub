@@ -29,8 +29,8 @@ export function Submissions({ forms }: SubmissionsProps) {
   const { formId, submissionId } = useParams<{ formId: string; submissionId?: string }>();
   const navigate = useNavigate();
   const {
-    submissions, page, pageSize, totalItems, isLoading,
-    selectedSubmission, isDetailLoading,
+    submissions, page, pageSize, totalItems, isLoading, error,
+    selectedSubmission, isDetailLoading, detailError,
     fetchSubmissions, fetchSubmissionDetail, clearSelectedSubmission,
   } = useSubmissionStore();
   const [statusFilter, setStatusFilter] = useState<SubmissionStatus | undefined>(undefined);
@@ -48,7 +48,7 @@ export function Submissions({ forms }: SubmissionsProps) {
   const formatDate = (val: string) =>
     new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(val));
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const totalPages = Math.max(1, Math.ceil((totalItems ?? 0) / pageSize));
 
   const goToPage = (nextPage: number) => {
     if (formId) fetchSubmissions(formId, nextPage, PAGE_SIZE, statusFilter);
@@ -59,7 +59,8 @@ export function Submissions({ forms }: SubmissionsProps) {
       <PageHeader
         back={{ to: '/forms', label: 'Back to forms' }}
         title={form ? `Submissions — ${form.name}` : 'Submissions'}
-        description={`${totalItems} total submission${totalItems === 1 ? '' : 's'}.`}
+        // Sin total aún, un espacio que guarda el sitio para que la página no salte.
+        description={totalItems === null ? '\u00a0' : `${totalItems} total submission${totalItems === 1 ? '' : 's'}.`}
       />
 
       <Segmented
@@ -73,7 +74,19 @@ export function Submissions({ forms }: SubmissionsProps) {
         label="Submissions"
         columns={[{ label: 'Received' }, { label: 'IP address' }, { label: 'Preview' }, { label: 'Status' }]}
         loading={isLoading && 'Loading…'}
-        empty="No submissions yet."
+        empty={
+          error === null ? (
+            'No submissions yet.'
+          ) : (
+            <div className="flex flex-col items-center gap-3">
+              <div role="alert">
+                <p className="font-medium text-foreground">The submissions could not be loaded.</p>
+                <p className="wrap-anywhere">{error}</p>
+              </div>
+              <Button onClick={() => goToPage(page)}>Retry</Button>
+            </div>
+          )
+        }
         footer={
           totalPages > 1 && (
             <CardFooter className="justify-between">
@@ -123,6 +136,8 @@ export function Submissions({ forms }: SubmissionsProps) {
         <SubmissionDetail
           submission={selectedSubmission}
           isLoading={isDetailLoading}
+          error={detailError}
+          onRetry={() => fetchSubmissionDetail(submissionId)}
           onClose={() => {
             clearSelectedSubmission();
             navigate(`/forms/${formId}/submissions`);
