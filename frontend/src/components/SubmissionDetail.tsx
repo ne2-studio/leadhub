@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Button } from '@ne2-studio/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ne2-studio/ui/dialog';
 import { Table, TableBody, TableCell, TableRow } from '@ne2-studio/ui/table';
@@ -41,9 +41,16 @@ export function SubmissionDetail({ submission, isLoading, error, onRetry, onClos
 
   const payload = Object.entries(submission?.payload ?? {});
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const retry = () => {
+    // El botón desaparece al reintentar y se llevaría el foco fuera del diálogo.
+    dialogRef.current?.focus();
+    onRetry();
+  };
+
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()} disablePointerDismissal>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent ref={dialogRef} className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Submission</DialogTitle>
         </DialogHeader>
@@ -55,7 +62,7 @@ export function SubmissionDetail({ submission, isLoading, error, onRetry, onClos
               <p className="wrap-anywhere text-muted-foreground">{error}</p>
             </div>
             <DialogFooter>
-              <Button onClick={onRetry}>Retry</Button>
+              <Button onClick={retry}>Retry</Button>
             </DialogFooter>
           </>
         ) : isLoading || !submission ? (

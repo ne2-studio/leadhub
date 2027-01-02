@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Inbox, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@ne2-studio/ui/button';
 import { ConfirmDialog } from '@ne2-studio/ui/confirm-dialog';
@@ -14,7 +13,6 @@ import { FormEditor } from './FormEditor';
 
 export function Forms() {
   const { forms, deleteForm } = useFormStore();
-  const navigate = useNavigate();
   const [editingForm, setEditingForm] = useState<Form | 'new' | null>(null);
   const [deletingForm, setDeletingForm] = useState<Form | null>(null);
 
@@ -64,7 +62,7 @@ export function Forms() {
                   {
                     label: 'View submissions',
                     icon: Inbox,
-                    onSelect: () => navigate(`/forms/${form.id}/submissions`),
+                    to: `/forms/${form.id}/submissions`,
                   },
                   { label: 'Edit form', icon: Pencil, onSelect: () => setEditingForm(form) },
                   { label: 'Delete form', icon: Trash2, destructive: true, onSelect: () => setDeletingForm(form) },
