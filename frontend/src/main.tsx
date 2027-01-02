@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { AuthProvider } from 'react-oidc-context';
+import { ThemeProvider } from '@ne2-studio/ui/theme-provider';
 
 const oidcConfig = {
   authority: import.meta.env.VITE_OIDC_AUTHORITY,
@@ -18,8 +19,10 @@ const oidcConfig = {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AuthProvider {...oidcConfig}>
-      <App />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider {...oidcConfig}>
+        <App />
+      </AuthProvider>
+    </ThemeProvider>
   </StrictMode>,
 );

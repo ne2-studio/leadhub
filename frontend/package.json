@@ -8,9 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit && ne2-ui-check"
   },
   "dependencies": {
+    "@ne2-studio/ui": "https://github.com/ne2-studio/ui/releases/download/v0.3.0/ne2-studio-ui-0.3.0.tgz",
     "@tailwindcss/vite": "^4.1.14",
     "lucide-react": "^0.546.0",
     "react": "^19.0.0",
