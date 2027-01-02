@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@ne2-studio/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ne2-studio/ui/dialog';
+import { Checkbox } from '@ne2-studio/ui/checkbox';
+import { DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ne2-studio/ui/dialog';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@ne2-studio/ui/field';
+import { FormDialog } from '@ne2-studio/ui/form-dialog';
 import { Input } from '@ne2-studio/ui/input';
 import { Textarea } from '@ne2-studio/ui/textarea';
 import { useFormStore } from '../store/useFormStore';
@@ -92,8 +94,13 @@ export function FormEditor({ form, onClose }: FormEditorProps) {
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} disablePointerDismissal>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+    <FormDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      values={isLoading ? undefined : [name, slug, description, notificationsEnabled, notificationEmail, thankYouUrl]}
+      saving={isSaving}
+    >
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Edit form' : 'New form'}</DialogTitle>
         </DialogHeader>
@@ -101,85 +108,85 @@ export function FormEditor({ form, onClose }: FormEditorProps) {
         {isLoading ? (
           <p role="status" className="text-muted-foreground">Loading…</p>
         ) : (
-          <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-4">
-            <FieldError>{error}</FieldError>
-
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="form-name">Name</FieldLabel>
-                <Input
-                  id="form-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  placeholder="Contact Form"
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="form-slug">Slug</FieldLabel>
-                <Input
-                  id="form-slug"
-                  type="text"
-                  value={slug}
-                  onChange={(e) => {
-                    setSlugTouched(true);
-                    setSlug(e.target.value);
-                  }}
-                  placeholder="contact"
-                  aria-describedby="form-slug-endpoint"
-                  className="font-mono"
-                />
-                <FieldDescription id="form-slug-endpoint" className="wrap-anywhere">
-                  Public endpoint: <code className="font-mono text-xs">/api/forms/{slug || '…'}/submit</code>
-                </FieldDescription>
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="form-description">Description (optional)</FieldLabel>
-                <Textarea
-                  id="form-description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={2}
-                />
-              </Field>
-
-              <Field orientation="horizontal">
-                <input
-                  id="form-notifications"
-                  type="checkbox"
-                  checked={notificationsEnabled}
-                  onChange={(e) => setNotificationsEnabled(e.target.checked)}
-                  className="size-4 shrink-0 rounded-sm accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                />
-                <FieldLabel htmlFor="form-notifications">Send email notification on new submission</FieldLabel>
-              </Field>
-
-              {notificationsEnabled && (
+          <form onSubmit={handleSubmit}>
+            <DialogBody>
+              <FieldGroup>
                 <Field>
-                  <FieldLabel htmlFor="form-notification-email">Notification email</FieldLabel>
+                  <FieldLabel htmlFor="form-name">Name</FieldLabel>
                   <Input
-                    id="form-notification-email"
-                    type="email"
-                    value={notificationEmail}
-                    onChange={(e) => setNotificationEmail(e.target.value)}
-                    placeholder="owner@example.com"
+                    id="form-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    placeholder="Contact Form"
                   />
                 </Field>
-              )}
 
-              <Field>
-                <FieldLabel htmlFor="form-thank-you-url">Thank-you URL (optional)</FieldLabel>
-                <Input
-                  id="form-thank-you-url"
-                  type="url"
-                  value={thankYouUrl}
-                  onChange={(e) => setThankYouUrl(e.target.value)}
-                  placeholder="https://example.com/thank-you"
-                />
-              </Field>
-            </FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="form-slug">Slug</FieldLabel>
+                  <Input
+                    id="form-slug"
+                    type="text"
+                    value={slug}
+                    onChange={(e) => {
+                      setSlugTouched(true);
+                      setSlug(e.target.value);
+                    }}
+                    placeholder="contact"
+                    aria-describedby="form-slug-endpoint"
+                    className="font-mono"
+                  />
+                  <FieldDescription id="form-slug-endpoint" className="wrap-anywhere">
+                    Public endpoint: <code className="font-mono text-xs">/api/forms/{slug || '…'}/submit</code>
+                  </FieldDescription>
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor="form-description">Description (optional)</FieldLabel>
+                  <Textarea
+                    id="form-description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={2}
+                  />
+                </Field>
+
+                <Field orientation="horizontal">
+                  <Checkbox
+                    id="form-notifications"
+                    checked={notificationsEnabled}
+                    onCheckedChange={setNotificationsEnabled}
+                  />
+                  <FieldLabel htmlFor="form-notifications">Send email notification on new submission</FieldLabel>
+                </Field>
+
+                {notificationsEnabled && (
+                  <Field>
+                    <FieldLabel htmlFor="form-notification-email">Notification email</FieldLabel>
+                    <Input
+                      id="form-notification-email"
+                      type="email"
+                      value={notificationEmail}
+                      onChange={(e) => setNotificationEmail(e.target.value)}
+                      placeholder="owner@example.com"
+                    />
+                  </Field>
+                )}
+
+                <Field>
+                  <FieldLabel htmlFor="form-thank-you-url">Thank-you URL (optional)</FieldLabel>
+                  <Input
+                    id="form-thank-you-url"
+                    type="url"
+                    value={thankYouUrl}
+                    onChange={(e) => setThankYouUrl(e.target.value)}
+                    placeholder="https://example.com/thank-you"
+                  />
+                </Field>
+              </FieldGroup>
+            </DialogBody>
+
+            <FieldError>{error}</FieldError>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
@@ -192,6 +199,6 @@ export function FormEditor({ form, onClose }: FormEditorProps) {
           </form>
         )}
       </DialogContent>
-    </Dialog>
+    </FormDialog>
   );
 }

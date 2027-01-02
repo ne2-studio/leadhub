@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@ne2-studio/ui/button';
-import { Card, CardFooter } from '@ne2-studio/ui/card';
+import { CardFooter } from '@ne2-studio/ui/card';
+import { DataTable, LinkedRow, RowLink } from '@ne2-studio/ui/data-table';
 import { PageHeader } from '@ne2-studio/ui/page-header';
 import { Segmented } from '@ne2-studio/ui/segmented';
 import { TableCell } from '@ne2-studio/ui/table';
 import { Form, SubmissionStatus } from '../types';
 import { useSubmissionStore } from '../store/useSubmissionStore';
-import { DataTable, LinkedRow, RowLink } from './DataTable';
 import { SubmissionDetail } from './SubmissionDetail';
 import { STATUS_LABEL, SubmissionStatusBadge } from './SubmissionStatusBadge';
 
@@ -69,55 +69,55 @@ export function Submissions({ forms }: SubmissionsProps) {
         options={STATUS_FILTERS}
       />
 
-      <Card className="gap-0 py-0">
-        <DataTable
-          columns={[{ label: 'Received' }, { label: 'IP address' }, { label: 'Preview' }, { label: 'Status' }]}
-          isLoading={isLoading}
-          emptyMessage="No submissions yet."
-        >
-          {submissions.map((submission) => {
-            const to = `/forms/${formId}/submissions/${submission.id}`;
-            return (
-              <LinkedRow key={submission.id} to={to}>
-                <TableCell className="text-muted-foreground">
-                  <RowLink to={to}>{formatDate(submission.createdAt)}</RowLink>
-                </TableCell>
-                <TableCell className="font-mono text-xs text-muted-foreground">{submission.ipAddress ?? '—'}</TableCell>
-                <TableCell className="min-w-64 font-medium whitespace-normal wrap-anywhere">{submission.preview}</TableCell>
-                <TableCell>
-                  <SubmissionStatusBadge status={submission.status} />
-                </TableCell>
-              </LinkedRow>
-            );
-          })}
-        </DataTable>
-
-        {totalPages > 1 && (
-          <CardFooter className="justify-between">
-            <span className="text-muted-foreground tabular-nums">Page {page} of {totalPages}</span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Previous page"
-                disabled={page <= 1}
-                onClick={() => goToPage(page - 1)}
-              >
-                <ChevronLeft />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Next page"
-                disabled={page >= totalPages}
-                onClick={() => goToPage(page + 1)}
-              >
-                <ChevronRight />
-              </Button>
-            </div>
-          </CardFooter>
-        )}
-      </Card>
+      <DataTable
+        label="Submissions"
+        columns={[{ label: 'Received' }, { label: 'IP address' }, { label: 'Preview' }, { label: 'Status' }]}
+        loading={isLoading && 'Loading…'}
+        empty="No submissions yet."
+        footer={
+          totalPages > 1 && (
+            <CardFooter className="justify-between">
+              <span className="text-muted-foreground tabular-nums">Page {page} of {totalPages}</span>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Previous page"
+                  disabled={page <= 1}
+                  onClick={() => goToPage(page - 1)}
+                >
+                  <ChevronLeft />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Next page"
+                  disabled={page >= totalPages}
+                  onClick={() => goToPage(page + 1)}
+                >
+                  <ChevronRight />
+                </Button>
+              </div>
+            </CardFooter>
+          )
+        }
+      >
+        {submissions.map((submission) => {
+          const to = `/forms/${formId}/submissions/${submission.id}`;
+          return (
+            <LinkedRow key={submission.id} to={to}>
+              <TableCell className="text-muted-foreground">
+                <RowLink>{formatDate(submission.createdAt)}</RowLink>
+              </TableCell>
+              <TableCell className="font-mono text-xs text-muted-foreground">{submission.ipAddress ?? '—'}</TableCell>
+              <TableCell className="min-w-64 font-medium whitespace-normal wrap-anywhere">{submission.preview}</TableCell>
+              <TableCell>
+                <SubmissionStatusBadge status={submission.status} />
+              </TableCell>
+            </LinkedRow>
+          );
+        })}
+      </DataTable>
 
       {submissionId && (
         <SubmissionDetail

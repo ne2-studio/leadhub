@@ -23,7 +23,7 @@ export function Layout({ children, onLogout }: LayoutProps) {
       logoutLabel="Log out"
       onLogout={onLogout}
       themeLabels={THEME_LABELS}
-      headerExtra={<p className="px-2 text-xs text-muted-foreground">v0.1.0</p>}
+      footerExtra="v0.1.0"
     >
       {children}
     </AppShell>

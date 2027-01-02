@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { FileText, Inbox } from 'lucide-react';
-import { Card, CardHeader, CardTitle } from '@ne2-studio/ui/card';
+import { CardHeader, CardTitle } from '@ne2-studio/ui/card';
+import { DataTable, LinkedRow, RowLink } from '@ne2-studio/ui/data-table';
 import { PageHeader } from '@ne2-studio/ui/page-header';
 import { StatCard } from '@ne2-studio/ui/stat-card';
 import { TableCell } from '@ne2-studio/ui/table';
 import { Form } from '../types';
 import { useSubmissionStore } from '../store/useSubmissionStore';
-import { DataTable, LinkedRow, RowLink } from './DataTable';
 
 interface DashboardProps {
   forms: Form[];
@@ -37,29 +37,30 @@ export function Dashboard({ forms, totalForms, totalSubmissions }: DashboardProp
         <StatCard label="Total Submissions" value={totalSubmissions} icon={Inbox} />
       </div>
 
-      <Card className="pb-0">
-        <CardHeader>
-          <CardTitle>Recent submissions</CardTitle>
-        </CardHeader>
-        <DataTable
-          columns={[{ label: 'Form' }, { label: 'Preview' }, { label: 'Received' }]}
-          isLoading={isRecentLoading}
-          emptyMessage="No submissions yet."
-        >
-          {recentSubmissions.map((submission) => {
-            const to = `/forms/${submission.formId}/submissions/${submission.id}`;
-            return (
-              <LinkedRow key={submission.id} to={to}>
-                <TableCell className="font-medium">{formName(submission.formId)}</TableCell>
-                <TableCell className="min-w-64 whitespace-normal wrap-anywhere">{submission.preview}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  <RowLink to={to}>{formatDate(submission.createdAt)}</RowLink>
-                </TableCell>
-              </LinkedRow>
-            );
-          })}
-        </DataTable>
-      </Card>
+      <DataTable
+        label="Recent submissions"
+        header={
+          <CardHeader>
+            <CardTitle>Recent submissions</CardTitle>
+          </CardHeader>
+        }
+        columns={[{ label: 'Form' }, { label: 'Preview' }, { label: 'Received' }]}
+        loading={isRecentLoading && 'Loading…'}
+        empty="No submissions yet."
+      >
+        {recentSubmissions.map((submission) => {
+          const to = `/forms/${submission.formId}/submissions/${submission.id}`;
+          return (
+            <LinkedRow key={submission.id} to={to}>
+              <TableCell className="font-medium">{formName(submission.formId)}</TableCell>
+              <TableCell className="min-w-64 whitespace-normal wrap-anywhere">{submission.preview}</TableCell>
+              <TableCell className="text-muted-foreground">
+                <RowLink>{formatDate(submission.createdAt)}</RowLink>
+              </TableCell>
+            </LinkedRow>
+          );
+        })}
+      </DataTable>
     </>
   );
 }

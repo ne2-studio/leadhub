@@ -1,12 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from 'react-oidc-context';
+import { ErrorScreen, LoadingScreen } from '@ne2-studio/ui/full-screen';
 import { useFormStore } from './store/useFormStore';
 import { Layout } from './components/Layout';
 import { Dashboard } from './components/Dashboard';
 import { Forms } from './components/Forms';
 import { Submissions } from './components/Submissions';
-import { ErrorScreen, LoadingScreen } from './components/FullScreen';
 import { setAccessToken } from './api';
 
 export default function App() {

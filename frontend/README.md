@@ -17,8 +17,7 @@ components/  →  store/use{Form,Submission}Store (Zustand)  →  api.ts  →  t
 - `store/useSubmissionStore.ts` — paginated submissions for a form, submission detail, and the
   dashboard's cross-form "recent submissions" feed.
 - `components/` — `Dashboard`, `Forms`, `FormEditor` (create/edit modal), `Submissions`,
-  `SubmissionDetail` (modal), `Layout`, and the pieces they share: `DataTable`,
-  `SubmissionStatusBadge`, `FullScreen` (loading and connection error).
+  `SubmissionDetail` (modal), `SubmissionStatusBadge` and `Layout`.
 
 ## Shared interface
 

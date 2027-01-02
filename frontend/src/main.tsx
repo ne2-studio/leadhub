@@ -19,7 +19,7 @@ const oidcConfig = {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider defaultTheme="light">
+    <ThemeProvider>
       <AuthProvider {...oidcConfig}>
         <App />
       </AuthProvider>
