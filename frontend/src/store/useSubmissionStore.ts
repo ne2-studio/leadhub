@@ -3,16 +3,19 @@ import { Form, Submission, SubmissionStatus } from '../types';
 import { api } from '../api';
 
 interface SubmissionStore {
+  formId: string | undefined;
   submissions: Submission[];
   page: number;
   pageSize: number;
-  totalItems: number;
+  /** `null` mientras no se sabe: cargando o sin respuesta. */
+  totalItems: number | null;
   statusFilter: SubmissionStatus | undefined;
   isLoading: boolean;
   error: string | null;
 
   selectedSubmission: Submission | null;
   isDetailLoading: boolean;
+  detailError: string | null;
 
   recentSubmissions: Submission[];
   isRecentLoading: boolean;
@@ -23,25 +26,43 @@ interface SubmissionStore {
   fetchRecentSubmissions: (forms: Form[], limit?: number) => Promise<void>;
 }
 
+// Número de la última petición de cada tipo: la respuesta o el error de una anterior se descarta.
+let lastListRequest = 0;
+let lastDetailRequest = 0;
+
 export const useSubmissionStore = create<SubmissionStore>((set) => ({
+  formId: undefined,
   submissions: [],
   page: 1,
   pageSize: 50,
-  totalItems: 0,
+  totalItems: null,
   statusFilter: undefined,
   isLoading: false,
   error: null,
 
   selectedSubmission: null,
   isDetailLoading: false,
+  detailError: null,
 
   recentSubmissions: [],
   isRecentLoading: false,
 
   fetchSubmissions: async (formId, page = 1, pageSize = 50, status) => {
-    set({ isLoading: true, error: null, statusFilter: status });
+    const request = ++lastListRequest;
+    set((state) => ({
+      // Al cambiar de formulario o de filtro, las filas anteriores ya no son las elegidas.
+      ...(state.formId !== formId || state.statusFilter !== status
+        ? { submissions: [], page: 1, totalItems: null }
+        : // Un 0 de antes puede haber dejado de ser cierto: no se da por bueno hasta que responda.
+          { totalItems: state.totalItems || null }),
+      formId,
+      statusFilter: status,
+      isLoading: true,
+      error: null,
+    }));
     try {
       const result = await api.submissions.list(formId, page, pageSize, status);
+      if (request !== lastListRequest) return;
       set({
         submissions: result.items,
         page: result.page,
@@ -50,21 +71,29 @@ export const useSubmissionStore = create<SubmissionStore>((set) => ({
         isLoading: false,
       });
     } catch (error) {
-      set({ error: (error as Error).message, isLoading: false });
+      if (request !== lastListRequest) return;
+      // La página pedida, para reintentar esa misma.
+      set({ submissions: [], page, error: (error as Error).message, isLoading: false });
     }
   },
 
   fetchSubmissionDetail: async (id) => {
-    set({ isDetailLoading: true });
+    const request = ++lastDetailRequest;
+    set({ selectedSubmission: null, isDetailLoading: true, detailError: null });
     try {
       const submission = await api.submissions.get(id);
+      if (request !== lastDetailRequest) return;
       set({ selectedSubmission: submission, isDetailLoading: false });
     } catch (error) {
-      set({ error: (error as Error).message, isDetailLoading: false });
+      if (request !== lastDetailRequest) return;
+      set({ detailError: (error as Error).message, isDetailLoading: false });
     }
   },
 
-  clearSelectedSubmission: () => set({ selectedSubmission: null }),
+  clearSelectedSubmission: () => {
+    lastDetailRequest++;
+    set({ selectedSubmission: null, isDetailLoading: false, detailError: null });
+  },
 
   fetchRecentSubmissions: async (forms, limit = 8) => {
     set({ isRecentLoading: true });
@@ -82,8 +111,8 @@ export const useSubmissionStore = create<SubmissionStore>((set) => ({
         .slice(0, limit);
 
       set({ recentSubmissions: merged, isRecentLoading: false });
-    } catch (error) {
-      set({ error: (error as Error).message, isRecentLoading: false });
+    } catch {
+      set({ isRecentLoading: false });
     }
   },
 }));
