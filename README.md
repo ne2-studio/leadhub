@@ -10,7 +10,7 @@ product spec.
 | Directory | Contents |
 |-----------|----------|
 | `docs/PRD.md` | Product requirements |
-| `docs/DESIGN.md` | The Exeal visual design system the admin panel follows |
+| `docs/DESIGN.md` | How the admin panel looks: the shared interface and LeadHub's brand |
 | `docs/ARCHITECTURE.md` | The architecture standard both services follow |
 | `docs/CONTRACT.md` | The application (use-case) contract |
 | `docs/API.md` | The HTTP API contract |

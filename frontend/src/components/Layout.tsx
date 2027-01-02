@@ -1,68 +1,31 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, ListChecks, LogOut, ShieldCheck } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Inbox, LayoutDashboard, ListChecks } from 'lucide-react';
+import { AppShell, type NavItem } from '@ne2-studio/ui/app-shell';
 
 interface LayoutProps {
-  children: React.ReactNode;
+  children: ReactNode;
   onLogout: () => void;
 }
 
+const NAV: NavItem[] = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/forms', label: 'Forms', icon: ListChecks },
+];
+
+const THEME_LABELS = { theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System' };
+
 export function Layout({ children, onLogout }: LayoutProps) {
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/' },
-    { id: 'forms', label: 'Forms', icon: ListChecks, path: '/forms' },
-  ];
-
   return (
-    <div className="min-h-screen bg-background text-text-primary flex flex-col">
-      <header className="bg-ink border-b border-ink p-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <ShieldCheck className="w-6 h-6 text-primary" />
-          <h1 className="text-lg font-bold tracking-tight uppercase text-surface-tint">LeadHub</h1>
-        </div>
-        <div className="text-[10px] text-surface-tint/60 font-mono tracking-widest uppercase">
-          v0.1.0
-        </div>
-      </header>
-
-      <div className="flex flex-1 overflow-hidden">
-        <nav className="w-64 bg-surface border-r border-border flex flex-col">
-          <div className="flex-1 py-6">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.id}
-                to={item.path}
-                end={item.path === '/'}
-                className={({ isActive }) => `w-full flex items-center gap-3 px-6 py-2.5 text-sm font-medium transition-all duration-200 border-r-2 ${
-                  isActive
-                    ? 'bg-surface-elevated text-text-primary border-primary'
-                    : 'text-text-secondary border-transparent hover:text-text-primary hover:bg-surface-elevated/50'
-                }`}
-              >
-                {({ isActive }) => (
-                  <>
-                    <item.icon className={`w-4 h-4 ${isActive ? 'text-primary' : ''}`} />
-                    {item.label}
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </div>
-
-          <div className="p-4 border-t border-border">
-            <button onClick={onLogout} className="btn-icon-muted w-full flex items-center gap-3 px-2 py-2.5 text-sm font-medium justify-start">
-              <LogOut className="w-4 h-4" />
-              Log out
-            </button>
-          </div>
-        </nav>
-
-        <main className="flex-1 overflow-y-auto p-8 bg-background">
-          <div className="max-w-7xl mx-auto">
-            {children}
-          </div>
-        </main>
-      </div>
-    </div>
+    <AppShell
+      name="LeadHub"
+      icon={Inbox}
+      nav={NAV}
+      logoutLabel="Log out"
+      onLogout={onLogout}
+      themeLabels={THEME_LABELS}
+      headerExtra={<p className="px-2 text-xs text-muted-foreground">v0.1.0</p>}
+    >
+      {children}
+    </AppShell>
   );
 }

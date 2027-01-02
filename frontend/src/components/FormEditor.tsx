@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Button } from '@ne2-studio/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ne2-studio/ui/dialog';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@ne2-studio/ui/field';
+import { Input } from '@ne2-studio/ui/input';
+import { Textarea } from '@ne2-studio/ui/textarea';
 import { useFormStore } from '../store/useFormStore';
 import { Form } from '../types';
 
@@ -88,106 +92,106 @@ export function FormEditor({ form, onClose }: FormEditorProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-ink/60 flex items-center justify-center p-4 z-50">
-      <div className="card w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-base font-semibold text-text-primary">{isEditing ? 'Edit form' : 'New form'}</h3>
-          <button className="btn-icon-muted" onClick={onClose}>
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <Dialog open onOpenChange={(open) => !open && onClose()} disablePointerDismissal>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{isEditing ? 'Edit form' : 'New form'}</DialogTitle>
+        </DialogHeader>
 
         {isLoading ? (
-          <p className="text-sm text-text-secondary">Loading…</p>
+          <p role="status" className="text-muted-foreground">Loading…</p>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {error && (
-              <p className="text-xs text-ink bg-surface-subtle border border-border p-3">{error}</p>
-            )}
+          <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-4">
+            <FieldError>{error}</FieldError>
 
-            <label className="flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-wide text-text-secondary font-mono">Name</span>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => handleNameChange(e.target.value)}
-                placeholder="Contact Form"
-                className="p-2 text-sm"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-wide text-text-secondary font-mono">Slug</span>
-              <input
-                type="text"
-                value={slug}
-                onChange={(e) => {
-                  setSlugTouched(true);
-                  setSlug(e.target.value);
-                }}
-                placeholder="contact"
-                className="p-2 text-sm font-mono"
-              />
-              <span className="text-[11px] text-text-secondary">
-                Public endpoint: <code className="font-mono">/api/forms/{slug || '…'}/submit</code>
-              </span>
-            </label>
-
-            <label className="flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-wide text-text-secondary font-mono">Description (optional)</span>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={2}
-                className="p-2 text-sm"
-              />
-            </label>
-
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={notificationsEnabled}
-                onChange={(e) => setNotificationsEnabled(e.target.checked)}
-                className="w-4 h-4"
-              />
-              <span className="text-sm text-text-primary">Send email notification on new submission</span>
-            </label>
-
-            {notificationsEnabled && (
-              <label className="flex flex-col gap-1">
-                <span className="text-xs uppercase tracking-wide text-text-secondary font-mono">Notification email</span>
-                <input
-                  type="email"
-                  value={notificationEmail}
-                  onChange={(e) => setNotificationEmail(e.target.value)}
-                  placeholder="owner@example.com"
-                  className="p-2 text-sm"
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="form-name">Name</FieldLabel>
+                <Input
+                  id="form-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  placeholder="Contact Form"
                 />
-              </label>
-            )}
+              </Field>
 
-            <label className="flex flex-col gap-1">
-              <span className="text-xs uppercase tracking-wide text-text-secondary font-mono">Thank-you URL (optional)</span>
-              <input
-                type="url"
-                value={thankYouUrl}
-                onChange={(e) => setThankYouUrl(e.target.value)}
-                placeholder="https://example.com/thank-you"
-                className="p-2 text-sm"
-              />
-            </label>
+              <Field>
+                <FieldLabel htmlFor="form-slug">Slug</FieldLabel>
+                <Input
+                  id="form-slug"
+                  type="text"
+                  value={slug}
+                  onChange={(e) => {
+                    setSlugTouched(true);
+                    setSlug(e.target.value);
+                  }}
+                  placeholder="contact"
+                  aria-describedby="form-slug-endpoint"
+                  className="font-mono"
+                />
+                <FieldDescription id="form-slug-endpoint" className="wrap-anywhere">
+                  Public endpoint: <code className="font-mono text-xs">/api/forms/{slug || '…'}/submit</code>
+                </FieldDescription>
+              </Field>
 
-            <div className="flex items-center justify-end gap-3 mt-2">
-              <button type="button" className="btn btn-hollow" onClick={onClose} disabled={isSaving}>
+              <Field>
+                <FieldLabel htmlFor="form-description">Description (optional)</FieldLabel>
+                <Textarea
+                  id="form-description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={2}
+                />
+              </Field>
+
+              <Field orientation="horizontal">
+                <input
+                  id="form-notifications"
+                  type="checkbox"
+                  checked={notificationsEnabled}
+                  onChange={(e) => setNotificationsEnabled(e.target.checked)}
+                  className="size-4 shrink-0 rounded-sm accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                />
+                <FieldLabel htmlFor="form-notifications">Send email notification on new submission</FieldLabel>
+              </Field>
+
+              {notificationsEnabled && (
+                <Field>
+                  <FieldLabel htmlFor="form-notification-email">Notification email</FieldLabel>
+                  <Input
+                    id="form-notification-email"
+                    type="email"
+                    value={notificationEmail}
+                    onChange={(e) => setNotificationEmail(e.target.value)}
+                    placeholder="owner@example.com"
+                  />
+                </Field>
+              )}
+
+              <Field>
+                <FieldLabel htmlFor="form-thank-you-url">Thank-you URL (optional)</FieldLabel>
+                <Input
+                  id="form-thank-you-url"
+                  type="url"
+                  value={thankYouUrl}
+                  onChange={(e) => setThankYouUrl(e.target.value)}
+                  placeholder="https://example.com/thank-you"
+                />
+              </Field>
+            </FieldGroup>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
                 Cancel
-              </button>
-              <button type="submit" className="btn btn-accent" disabled={isSaving}>
+              </Button>
+              <Button type="submit" disabled={isSaving}>
                 {isSaving ? 'Saving…' : 'Save'}
-              </button>
-            </div>
+              </Button>
+            </DialogFooter>
           </form>
         )}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

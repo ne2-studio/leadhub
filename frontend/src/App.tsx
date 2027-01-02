@@ -6,6 +6,7 @@ import { Layout } from './components/Layout';
 import { Dashboard } from './components/Dashboard';
 import { Forms } from './components/Forms';
 import { Submissions } from './components/Submissions';
+import { ErrorScreen, LoadingScreen } from './components/FullScreen';
 import { setAccessToken } from './api';
 
 export default function App() {
@@ -37,39 +38,15 @@ export default function App() {
   };
 
   if (auth.isLoading || !auth.isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-text-secondary font-mono text-xs uppercase tracking-widest">Loading...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen label="Loading..." />;
   }
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-text-secondary font-mono text-xs uppercase tracking-widest">Loading data...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen label="Loading data..." />;
   }
 
   if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-6">
-        <div className="text-center max-w-md border border-border p-12 bg-surface">
-          <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-text-secondary mb-4">Connection error</h2>
-          <p className="text-sm text-text-primary mb-8 leading-relaxed">{error}</p>
-          <button onClick={() => fetchData()} className="btn btn-primary">
-            Retry
-          </button>
-        </div>
-      </div>
-    );
+    return <ErrorScreen title="Connection error" message={error} retryLabel="Retry" onRetry={fetchData} />;
   }
 
   return (

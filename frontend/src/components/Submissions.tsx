@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@ne2-studio/ui/button';
+import { Card, CardFooter } from '@ne2-studio/ui/card';
+import { PageHeader } from '@ne2-studio/ui/page-header';
+import { Segmented } from '@ne2-studio/ui/segmented';
+import { TableCell } from '@ne2-studio/ui/table';
 import { Form, SubmissionStatus } from '../types';
 import { useSubmissionStore } from '../store/useSubmissionStore';
+import { DataTable, LinkedRow, RowLink } from './DataTable';
 import { SubmissionDetail } from './SubmissionDetail';
+import { STATUS_LABEL, SubmissionStatusBadge } from './SubmissionStatusBadge';
 
 interface SubmissionsProps {
   forms: Form[];
@@ -11,27 +18,12 @@ interface SubmissionsProps {
 
 const PAGE_SIZE = 50;
 
-const STATUS_FILTERS: { label: string; value: SubmissionStatus | undefined }[] = [
-  { label: 'All', value: undefined },
-  { label: 'Ham', value: 'Ham' },
-  { label: 'Suspected spam', value: 'SuspectedSpam' },
-  { label: 'Spam', value: 'Spam' },
-  { label: 'Pending review', value: 'PendingReview' },
+const ALL = 'All';
+
+const STATUS_FILTERS: { label: string; value: SubmissionStatus | typeof ALL }[] = [
+  { label: 'All', value: ALL },
+  ...(['Ham', 'SuspectedSpam', 'Spam', 'PendingReview'] as const).map((value) => ({ label: STATUS_LABEL[value], value })),
 ];
-
-const STATUS_TAG_CLASS: Record<SubmissionStatus, string> = {
-  Ham: 'tag-on',
-  SuspectedSpam: 'tag-warning',
-  Spam: 'tag-danger',
-  PendingReview: 'tag-off',
-};
-
-const STATUS_LABEL: Record<SubmissionStatus, string> = {
-  Ham: 'Ham',
-  SuspectedSpam: 'Suspected spam',
-  Spam: 'Spam',
-  PendingReview: 'Pending review',
-};
 
 export function Submissions({ forms }: SubmissionsProps) {
   const { formId, submissionId } = useParams<{ formId: string; submissionId?: string }>();
@@ -63,81 +55,69 @@ export function Submissions({ forms }: SubmissionsProps) {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-1">
-        <button
-          className="flex items-center gap-1 text-xs text-text-secondary hover:text-text-primary transition-colors w-fit"
-          onClick={() => navigate('/forms')}
+    <>
+      <PageHeader
+        back={{ to: '/forms', label: 'Back to forms' }}
+        title={form ? `Submissions — ${form.name}` : 'Submissions'}
+        description={`${totalItems} total submission${totalItems === 1 ? '' : 's'}.`}
+      />
+
+      <Segmented
+        label="Status"
+        value={statusFilter ?? ALL}
+        onChange={(value) => setStatusFilter(value === ALL ? undefined : value)}
+        options={STATUS_FILTERS}
+      />
+
+      <Card className="gap-0 py-0">
+        <DataTable
+          columns={[{ label: 'Received' }, { label: 'IP address' }, { label: 'Preview' }, { label: 'Status' }]}
+          isLoading={isLoading}
+          emptyMessage="No submissions yet."
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to forms
-        </button>
-        <h2 className="text-lg font-medium tracking-tight text-text-primary">
-          {form ? `Submissions — ${form.name}` : 'Submissions'}
-        </h2>
-        <p className="text-xs text-text-secondary">{totalItems} total submission{totalItems === 1 ? '' : 's'}.</p>
-      </div>
-
-      <div className="flex gap-2">
-        {STATUS_FILTERS.map(({ label, value }) => (
-          <button
-            key={label}
-            className={`tag cursor-pointer ${value === statusFilter ? (value ? STATUS_TAG_CLASS[value] : 'tag-on') : 'tag-off'}`}
-            onClick={() => setStatusFilter(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="card p-0 overflow-hidden">
-        <table>
-          <thead>
-            <tr>
-              <th>Received</th>
-              <th>IP address</th>
-              <th>Preview</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {submissions.map((submission) => (
-              <tr
-                key={submission.id}
-                className="cursor-pointer hover:bg-surface-elevated/40 transition-colors"
-                onClick={() => navigate(`/forms/${formId}/submissions/${submission.id}`)}
-              >
-                <td className="font-mono text-xs text-text-secondary">{formatDate(submission.createdAt)}</td>
-                <td className="font-mono text-xs text-text-secondary">{submission.ipAddress ?? '—'}</td>
-                <td className="text-text-primary">{submission.preview}</td>
-                <td>
-                  <span className={`tag ${STATUS_TAG_CLASS[submission.status]}`}>{STATUS_LABEL[submission.status]}</span>
-                </td>
-              </tr>
-            ))}
-            {!isLoading && submissions.length === 0 && (
-              <tr>
-                <td colSpan={4} className="p-12 text-center text-text-secondary italic text-xs">
-                  No submissions yet.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+          {submissions.map((submission) => {
+            const to = `/forms/${formId}/submissions/${submission.id}`;
+            return (
+              <LinkedRow key={submission.id} to={to}>
+                <TableCell className="text-muted-foreground">
+                  <RowLink to={to}>{formatDate(submission.createdAt)}</RowLink>
+                </TableCell>
+                <TableCell className="font-mono text-xs text-muted-foreground">{submission.ipAddress ?? '—'}</TableCell>
+                <TableCell className="min-w-64 font-medium whitespace-normal wrap-anywhere">{submission.preview}</TableCell>
+                <TableCell>
+                  <SubmissionStatusBadge status={submission.status} />
+                </TableCell>
+              </LinkedRow>
+            );
+          })}
+        </DataTable>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between p-4 border-t border-border">
-            <span className="text-xs text-text-secondary font-mono">Page {page} of {totalPages}</span>
+          <CardFooter className="justify-between">
+            <span className="text-muted-foreground tabular-nums">Page {page} of {totalPages}</span>
             <div className="flex gap-2">
-              <button className="btn-icon-muted" disabled={page <= 1} onClick={() => goToPage(page - 1)}>
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button className="btn-icon-muted" disabled={page >= totalPages} onClick={() => goToPage(page + 1)}>
-                <ChevronRight className="w-4 h-4" />
-              </button>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Previous page"
+                disabled={page <= 1}
+                onClick={() => goToPage(page - 1)}
+              >
+                <ChevronLeft />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Next page"
+                disabled={page >= totalPages}
+                onClick={() => goToPage(page + 1)}
+              >
+                <ChevronRight />
+              </Button>
             </div>
-          </div>
+          </CardFooter>
         )}
-      </div>
+      </Card>
 
       {submissionId && (
         <SubmissionDetail
@@ -149,6 +129,6 @@ export function Submissions({ forms }: SubmissionsProps) {
           }}
         />
       )}
-    </div>
+    </>
   );
 }
